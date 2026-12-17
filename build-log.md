@@ -1,9 +1,9 @@
-### 🤖 יומן עבודה אוטומטי — KŌRA Coffee Lab — Editorial Scrollytelling
+### 🤖 יומן עבודה אוטומטי — KŌRA Coffee Lab — עיצוב ומבנה חדש מאפס
 
 **סטטוס סופי:** ✅ הבנייה, בדיקות הדפדפן ובדיקת הראייה עברו בהצלחה!
 
 - **תכנון וחלוקת עבודה:** הארכיטקט נעל את מבנה ה-DOM והעיצוב וחילק את העבודה במקביל ל-סוכן עיצוב וממשק (`Super-120B` ל-HTML/CSS) + סוכן לוגיקה בכיר (`Ultra-550B` ל-JavaScript) (עם חשיבה).
-- **ניסיון 1:** כתבתי את `index.html`, `style.css`, `app.js`, אבל נתקלתי בבעיה: *שגיאת תחביר (SyntaxError) בקוד JavaScript (SyntaxError: Invalid left-hand side in assignment).*
+- **ניסיון 1:** כתבתי את `index.html`, `style.css`, `app.js`, אבל נתקלתי בבעיה: *תקלה טכנית בבדיקות: Runtime errors (initial screen): PageError: TypeError: els.blendChart.getContext is not a function |     at initChart (http://localhost:4173*
 - **בדיקות דפדפן (Playwright):** נסרקו 4 מסלולי לחיצה על מסך אייפון (390×844) ללא שגיאות קונסול או חריגות רוחב.
 - **בדיקת ראייה (Visual QA):** מודל הראייה סרק את צילום המסך במובייל ואישר שהממשק מלא, קריא ומסודר (`PASS`).
-- **ניסיון 2 (פתרון):** הסוכן עדכן את `app.js` והבעיה נפתרה לחלוטין.
+- **ניסיון 2 (פתרון):** הסוכן עדכן את `index.html` והבעיה נפתרה לחלוטין.

@@ -1,152 +1,199 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KŌRA | קורה — מעבדת קלייה וקפה ספיישלטי</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/lucide@latest"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti/dist/confetti.browser.min.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KŌRA — מעבדת קלייה וקפה ספיישלטי</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="app.js" defer></script>
 </head>
-<body class="rtl-typo">
-<div id="scroll-progress" class="hairline copper-accent"></div>
+<body>
+  <div id="ticker" class="ticker-marquee">
+    <div class="marquee-inner">קלייה יומית בתל אביב • פולים מסחר ישיר • פתוח א׳-ו׳ 07:30-19:00</div>
+  </div>
 
-<header id="section-01" class="editorial-section dark-bg matte-bg">
-  <div class="container">
-    <div class="header-flex">
-      <div id="kora-logo" class="logo">KŌRA | קורה</div>
-      <button id="nav-toggle" class="nav-toggle" aria-label="תפריט"><i data-lucide="menu"></i></button>
-    </div>
-    <nav id="nav-menu" class="nav-menu">
-      <a href="#section-02">מזג אוויר</a>
-      <a href="#section-03">תערובות</a>
-      <a href="#section-04">מנויים</a>
-      <a href="#section-05">מפה</a>
-      <a href="#section-06">כרטיס VIP</a>
+  <header id="header" class="header-split">
+    <div id="logo">KŌRA</div>
+    <button class="menu-toggle" type="button" aria-label="פתיחת תפריט">≡</button>
+    <nav id="nav-drawer">
+      <ul id="nav-links">
+        <li><a href="#brew-lab">התפריט</a></li>
+        <li><a href="#brew-lab">תפריט פולים</a></li>
+        <li><a href="#subscriptions">מנויים</a></li>
+        <li><a href="#visit-section">הסניף</a></li>
+        <li><a href="#vip-form">הזמנת טעימה</a></li>
+      </ul>
     </nav>
-  </div>
-  <div class="hero hero-scrub reveal-clip">
-    <div class="hero-content">
-      <span id="section-number-1" class="section-number">01</span>
-      <h1 id="hero-headline" class="hero-headline">קלייה מדויקת.<br>לב תל אביב.</h1>
-      <p id="hero-subhead" class="hero-subhead">רחוב הרצל 42, תל אביב־יפו — קפה ספיישלטי מקלייה מקומית.</p>
-      <a href="#section-06" id="hero-cta" class="cta">הזמינו מקום לטעימה</a>
-    </div>
-    <div class="hero-image-wrap">
-      <img id="hero-image" src="https://image.pollinations.ai/prompt/minimalist+specialty+coffee+roastery+bar+warm+espresso+architecture+editorial+photography?width=600&height=360&nologo=true&seed=42" alt="קפה">
-    </div>
-  </div>
-  <div id="hairline-rule" class="hairline"></div>
-</header>
+  </header>
 
-<section id="section-02" class="editorial-section dark-bg matte-bg">
-  <div class="container">
-    <span id="section-number-2" class="section-number">02</span>
-    <h2>מזג אוויר חי — המלצת חליטה</h2>
-    <div id="weather-card" class="weather-card">
-      <div id="weather-temp" class="weather-temp">--°</div>
-      <div id="weather-condition" class="weather-condition">--</div>
-      <div id="weather-drink" class="weather-drink">--</div>
-    </div>
-    <p class="note">נתונים חיים מ־Open‑Meteo לתל אביב־יפו.</p>
-  </div>
-</section>
-
-<section id="section-03" class="editorial-section parchment-bg sticky-stage-wrapper">
-  <div class="container">
-    <span id="section-number-3" class="section-number">03</span>
-    <h2>פרקי קלייה</h2>
-    <div id="roast-tabs" class="roast-tabs">
-      <button class="tab active" data-blend="ethiopia">אתיופיה יירגשף</button>
-      <button class="tab" data-blend="colombia">קולומביה הואילה</button>
-      <button class="tab" data-blend="night">תערובת לילה</button>
-    </div>
-    <div class="sticky-stage">
-      <div id="roast-active" class="roast-chapter blend-active">
-        <span id="monogram-roaster" class="monogram-stamp">ר.ק</span>
-        <div id="roast-blend-name" class="blend-name">אתיופיה יירגשף</div>
-        <div id="roast-blend-notes" class="blend-notes">הדרים • פריחה • ברגמוט</div>
-        <div id="roast-temp" class="roast-temp">18°C</div>
-        <canvas id="roast-curve" width="340" height="160"></canvas>
+  <section id="hero" class="hero-poster">
+    <div class="hero-split">
+      <div class="hero-copy">
+        <h1 id="hero-headline">קורה — מעבדת קלייה וקפה ספיישלטי</h1>
+        <p id="hero-subhead">פולי קפה מיוחדים בקלייה מדויקת, ישירות ממגדלים נבחרים לספל שלך בתל אביב.</p>
+        <button id="hero-cta" type="button">הזמן טעימה</button>
+      </div>
+      <div id="weather-badge" class="weather-badge">
+        <span id="weather-temp">--°C</span>
+        <span id="weather-desc">טעימה מומלצת היום</span>
       </div>
     </div>
-    <div class="blend-gallery">
-      <img src="./assets/asset-98037ae3.jpg" alt="חליטת אספרסו" class="blend-img">
-      <img src="./assets/asset-96454946.jpg" alt="פולי קפה קלויים" class="blend-img">
-      <img src="./assets/asset-2a23307b.jpg" alt="מזיגת קפה צ'מקס" class="blend-img">
+    <div id="photo-frame" class="photo-parallax">
+      <img src="https://image.pollinations.ai/prompt/bright+minimalist+tokyo+specialty+coffee+bar+natural+daylight+limestone+counter+editorial+photography?width=600&height=360&nologo=true&seed=77" alt="דלפק קפה מינימליסטי באור יום">
     </div>
+  </section>
+
+  <div id="chapter-strip" class="scroll-strip">
+    <div id="scroll-progress">
+      <span id="scroll-pct">0%</span>
+    </div>
+    <div id="chapter-items" class="chapter-items">
+      <div class="chapter-item chapter-active" data-chapter="1">הקליה הראשונה</div>
+      <div class="chapter-item" data-chapter="2">פיתוח הטעם</div>
+      <div class="chapter-item" data-chapter="3">הסיום הכהה</div>
+    </div>
+    <span id="chapter-temp" class="chapter-temp">18°C</span>
+    <svg id="roast-curve" class="roast-curve" viewBox="0 0 100 40" preserveAspectRatio="none">
+      <path d="M0,40 Q50,0 100,40" fill="none" stroke="var(--terracotta)" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <section id="brew-lab" class="lab-dark">
+    <div id="blend-selector" class="blend-selector">
+      <div id="blend-options" class="blend-options">
+        <button class="blend-option blend-active" type="button" data-blend="ethiopia">אתיופיה יירגשף</button>
+        <button class="blend-option" type="button" data-blend="colombia">קולומביה הואילה</button>
+        <button class="blend-option" type="button" data-blend="kora-night">תערובת לילה קורה</button>
+      </div>
+    </div>
+    <div id="blend-photo" class="blend-photo">
+      <img src="./assets/asset-96454946.jpg" alt="פולי קפה קלויים בתערובת">
+    </div>
+    <table id="blend-specs" class="spec-table">
+      <thead>
+        <tr>
+          <th>מקור</th>
+          <th>גובה</th>
+          <th>תהליך</th>
+          <th>הערות טעם</th>
+          <th>מתכון חליטה</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>אזור יירגשף, אתיופיה</td>
+          <td>1,900 מטר</td>
+          <td>שטוף</td>
+          <td>הדר, תות שדה, יסמין</td>
+          <td>60 גרם לליטר, 93°C, 2:30 דקות</td>
+        </tr>
+      </tbody>
+    </table>
     <div class="chart-container">
-      <canvas id="flavor-chart"></canvas>
+      <canvas id="blend-chart"></canvas>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="section-04" class="editorial-section parchment-bg">
-  <div class="container">
-    <span id="section-number-4" class="section-number">04</span>
-    <h2>מנוי קלייה חודשי</h2>
-    <div id="sub-plans" class="plans">
-      <div class="plan-card plan-active" data-plan="studio">
+  <section id="subscriptions">
+    <div id="currency-switcher" class="currency-switcher">
+      <button class="currency-btn currency-active" type="button" data-currency="ILS">ILS ₪</button>
+      <button class="currency-btn" type="button" data-currency="USD">USD $</button>
+      <button class="currency-btn" type="button" data-currency="EUR">EUR €</button>
+    </div>
+    <div id="plan-rows" class="plan-rows">
+      <div class="plan-row plan-active" data-plan="studio">
         <h3>סטודיו</h3>
-        <div id="sub-price" class="price"><span class="curr">₪</span><span class="val">89</span></div>
-        <p>250 גרם קלייה טרייה בחודש</p>
+        <div class="plan-price">₪99 <span style="font-size:12px;font-weight:400;opacity:0.7;">לחודש</span></div>
+        <ul class="feature-list plan-features">
+          <li>250 גרם פולי קפה בחודש</li>
+          <li>הערות קלייה אישיות לכל משלוח</li>
+          <li>גישה לסדנאות טעימה סגורות</li>
+        </ul>
       </div>
-      <div class="plan-card" data-plan="roaster">
+      <div class="plan-row" data-plan="roaster">
         <h3>רוסטר</h3>
-        <div class="price"><span class="curr">₪</span><span class="val">159</span></div>
-        <p>500 גרם + טעימת בלנד חדשה</p>
+        <div class="plan-price">₪180 <span style="font-size:12px;font-weight:400;opacity:0.7;">לחודש</span></div>
+        <ul class="feature-list plan-features">
+          <li>500 גרם פולי קפה בחודש</li>
+          <li>בחירת פרופיל קלייה מועדף</li>
+          <li>משלוח חודשי עד פתח הבית</li>
+        </ul>
       </div>
-      <div class="plan-card" data-plan="lab">
+      <div class="plan-row" data-plan="lab">
         <h3>מעבדה</h3>
-        <div class="price"><span class="curr">₪</span><span class="val">249</span></div>
-        <p>קלייה אישית + ייעוץ בית קפה</p>
+        <div class="plan-price">₪320 <span style="font-size:12px;font-weight:400;opacity:0.7;">לחודש</span></div>
+        <ul class="feature-list plan-features">
+          <li>1 ק״ג פולי קפה בחודש</li>
+          <li>קלייה בהתאמה אישית מלאה</li>
+          <li>ייעוץ חודשי עם ראש הקלייה</li>
+        </ul>
       </div>
     </div>
-    <div class="currency-switch">
-      <button id="sub-currency" class="currency-btn active" data-currency="ILS">ILS ₪</button>
-      <button class="currency-btn" data-currency="USD">USD $</button>
-      <button class="currency-btn" data-currency="EUR">EUR €</button>
+  </section>
+
+  <section id="visit-section" class="visit-grid">
+    <div id="map"></div>
+    <div class="visit-info">
+      <div id="address" class="address">שינקין 42, תל אביב</div>
+      <table id="hours-table" class="hours-table">
+        <thead>
+          <tr><th>יום</th><th>שעות פתיחה</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>א׳–ה׳</td><td>07:30–19:00</td></tr>
+          <tr><td>ו׳</td><td>07:30–15:00</td></tr>
+          <tr><td>ש׳</td><td>סגור</td></tr>
+        </tbody>
+      </table>
     </div>
-  </div>
-</section>
-
-<section id="section-05" class="editorial-section dark-bg matte-bg">
-  <div class="container">
-    <span id="section-number-5" class="section-number">05</span>
-    <h2>המקום</h2>
-    <div id="map" class="map"></div>
-    <div id="map-attribution" class="map-attribution">OpenStreetMap contributors</div>
-  </div>
-</section>
-
-<section id="section-06" class="editorial-section dark-bg matte-bg">
-  <div class="container">
-    <span id="section-number-6" class="section-number">06</span>
-    <h2>כרטיס טעימה VIP</h2>
-    <form id="vip-form" class="vip-form">
-      <input id="vip-name" type="text" placeholder="שם מלא" required>
-      <input id="vip-email" type="email" placeholder="אימייל" required>
-      <button type="submit" class="cta">הפק כרטיס</button>
+    <form id="vip-form" class="ticket-stub" novalidate>
+      <div class="form-group">
+        <label for="vip-name">שם מלא</label>
+        <input id="vip-name" type="text" placeholder="שם פרטי ומשפחה">
+        <span class="error-msg" id="vip-name-error"></span>
+      </div>
+      <div class="form-group">
+        <label for="vip-contact">טלפון או אימייל</label>
+        <input id="vip-contact" type="text" placeholder="050-000-0000 או דוא״ל">
+        <span class="error-msg" id="vip-contact-error"></span>
+      </div>
+      <div class="form-group">
+        <label for="vip-date">תאריך</label>
+        <input id="vip-date" type="date">
+        <span class="error-msg" id="vip-date-error"></span>
+      </div>
+      <div class="form-group">
+        <label for="vip-time">שעה</label>
+        <input id="vip-time" type="time">
+        <span class="error-msg" id="vip-time-error"></span>
+      </div>
+      <button id="vip-submit" type="submit">הנפק כרטיס VIP</button>
     </form>
-    <div id="vip-pass" class="qr-pass hidden">
-      <div id="vip-qr"></div>
-      <p class="pass-name"></p>
-    </div>
-    <div class="vip-stamps">
-      <span id="monogram-review1" class="monogram-stamp">ד.מ</span>
-      <span id="monogram-review2" class="monogram-stamp">ש.א</span>
-    </div>
-    <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
-  </div>
-</section>
+    <div id="vip-confirmation"></div>
+    <div id="qrcode"></div>
+    <canvas id="confetti-canvas" class="confetti-overlay"></canvas>
+  </section>
 
-<script src="app.js" defer></script>
+  <footer id="footer">
+    <div class="footer-grid">
+      <div class="brand-monogram">ק.ר</div>
+      <div id="footer-links">
+        <a href="#brew-lab">התפריט</a>
+        <a href="#subscriptions">מנויים</a>
+        <a href="#visit-section">הסניף</a>
+        <a href="#vip-form">הזמנת טעימה</a>
+      </div>
+      <div id="footer-copy">© 2024 קורה מעבדת קפה. כל הזכויות שמורות.</div>
+    </div>
+  </footer>
 </body>
 </html>
