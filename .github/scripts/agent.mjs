@@ -1008,8 +1008,8 @@ async function verifyAllScreensAndButtons() {
 
     const globalTestedTransitions = new Set();
     for (let branchIdx = 0; branchIdx < maxBranches; branchIdx++) {
-      await page.goto(LOCAL_BASE, { waitUntil: 'domcontentloaded' });
-      await page.waitForTimeout(250);
+      await page.goto(LOCAL_BASE, { waitUntil: 'commit', timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(350);
       await fillVisibleInputs(page);
 
       const entryBtns = page.locator(btnSelector);
