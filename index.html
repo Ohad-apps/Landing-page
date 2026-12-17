@@ -1,199 +1,421 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KŌRA — מעבדת קלייה וקפה ספיישלטי</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti/dist/confetti.browser.min.js"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="app.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KŌRA | מעבדת קלייה וקפה ספיישלטי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti/dist/confetti.browser.min.js"></script>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="ticker" class="ticker-marquee">
-    <div class="marquee-inner">קלייה יומית בתל אביב • פולים מסחר ישיר • פתוח א׳-ו׳ 07:30-19:00</div>
-  </div>
+<div id="ticker">
+  <div class="ticker-marquee">קלייה יומית בתל אביב • פולים מסחר ישיר • פתוח א׳-ו׳ 07:30-19:00</div>
+</div>
 
-  <header id="header" class="header-split">
-    <div id="logo">KŌRA</div>
-    <button class="menu-toggle" type="button" aria-label="פתיחת תפריט">≡</button>
-    <nav id="nav-drawer">
-      <ul id="nav-links">
-        <li><a href="#brew-lab">התפריט</a></li>
-        <li><a href="#brew-lab">תפריט פולים</a></li>
-        <li><a href="#subscriptions">מנויים</a></li>
-        <li><a href="#visit-section">הסניף</a></li>
-        <li><a href="#vip-form">הזמנת טעימה</a></li>
+<header id="header" class="header-split">
+  <a href="#" id="logo" class="logo-link">KŌRA</a>
+  <div class="header-controls">
+    <button id="menu-btn" aria-label="פתיחת תפריט"><i data-lucide="menu"></i></button>
+  </div>
+</header>
+
+<nav id="nav-drawer" class="nav-drawer">
+  <button id="close-nav" aria-label="סגירת תפריט"><i data-lucide="x"></i></button>
+  <ul id="nav-links">
+    <li><a href="#hero">התפריט</a></li>
+    <li><a href="#brew-lab">תפריט פולים</a></li>
+    <li><a href="#subscriptions">מנויים</a></li>
+    <li><a href="#visit-section">הסניף</a></li>
+    <li><a href="#vip-form">הזמנת טעימה</a></li>
+  </ul>
+</nav>
+
+<section id="hero" class="hero-poster">
+  <div class="hero-split">
+    <h1 id="hero-headline" class="hero-headline">קורה מעבדת קפה</h1>
+    <p id="hero-subhead" class="hero-subhead">קלייה עדינה, פולי ספיישלטי ישיר ממקור, בתל אביב.</p>
+    <div id="hero-meta" class="hero-meta">ראש הקלייה • תהליך איטי • טעם עמוק</div>
+    <div id="weather-badge" class="weather-badge">
+      <span id="weather-icon" class="weather-icon"><i data-lucide="sun"></i></span>
+      <span id="weather-temp" class="weather-temp">--°C</span>
+      <span id="weather-rec" class="weather-rec">טעימה מומלצת היום</span>
+    </div>
+    <button id="hero-cta" class="hero-cta">הזמנת טעימה</button>
+  </div>
+  <img id="hero-photo" class="hero-photo photo-parallax" src="https://image.pollinations.ai/prompt/bright+minimalist+tokyo+specialty+coffee+bar+natural+daylight+limestone+counter+editorial+photography?width=600&height=360&nologo=true&seed=77" alt="בר קפה מינימליסטי">
+</section>
+
+<div id="scroll-progress" class="scroll-progress"></div>
+
+<div class="scroll-strip">
+  <div id="chapter-strip" class="chapter-strip">
+    <button class="chapter-item chapter-active" data-chapter="0">
+      <span class="chapter-name">אתיופיה יירגשף</span>
+      <span id="chapter-temp" class="chapter-temp">18°C</span>
+    </button>
+    <button class="chapter-item" data-chapter="1">
+      <span class="chapter-name">קולומביה הואילה</span>
+      <span class="chapter-temp">205°C</span>
+    </button>
+    <button class="chapter-item" data-chapter="2">
+      <span class="chapter-name">תערובת לילה קורה</span>
+      <span class="chapter-temp">218°C</span>
+    </button>
+  </div>
+</div>
+<svg class="roast-svg" viewBox="0 0 100 60" preserveAspectRatio="none">
+  <path id="roast-curve" class="curve-path" d="M0,40 Q50,10 100,40"></path>
+</svg>
+
+<section id="brew-lab" class="contrast-band">
+  <div class="blend-selector" id="blend-selector">
+    <button class="blend-option blend-active" data-blend="0">אתיופיה יירגשף</button>
+    <button class="blend-option" data-blend="1">קולומביה הואילה</button>
+    <button class="blend-option" data-blend="2">תערובת לילה קורה</button>
+  </div>
+  <img id="blend-photo" class="blend-photo" src="./assets/asset-98037ae3.jpg" alt="קפה אתיופי">
+  <table class="spec-table" id="blend-specs">
+    <tbody>
+      <tr><td>מקור</td><td id="spec-origin">אזור יירגשף, אתיופיה</td></tr>
+      <tr><td>גובה</td><td id="spec-altitude">1,900 מ׳</td></tr>
+      <tr><td>תהליך</td><td id="spec-process">שטוף</td></tr>
+      <tr><td>הערות טעם</td><td id="spec-notes">הדר, פריחה, תה ברגמוט</td></tr>
+      <tr><td>מתכון חליטה</td><td id="spec-recipe">60 גרם לליטר, 93°C, 2:30 דקות</td></tr>
+    </tbody>
+  </table>
+  <canvas id="blend-chart" class="radar-chart" height="220"></canvas>
+</section>
+
+<section id="subscriptions">
+  <div class="currency-switcher">
+    <button class="currency-btn currency-active" data-currency="ILS">ILS ₪</button>
+    <button class="currency-btn" data-currency="USD">USD $</button>
+    <button class="currency-btn" data-currency="EUR">EUR €</button>
+  </div>
+  <div class="plan-rows" id="plan-rows">
+    <div class="subscription-row plan-active" data-plan="0">
+      <div class="plan-info">
+        <strong class="plan-name">סטודיו</strong>
+        <p class="plan-desc">לקפה יומי בבית, קלייה קלה וארומטית.</p>
+      </div>
+      <div class="plan-price" id="plan-price-0">89 ₪</div>
+      <ul class="plan-features" id="plan-features-0">
+        <li>250 גרם פולים בחודש</li>
+        <li>משלוח חינם בתל אביב</li>
+        <li>גישה לסדנת קלייה בסיסית</li>
       </ul>
-    </nav>
-  </header>
-
-  <section id="hero" class="hero-poster">
-    <div class="hero-split">
-      <div class="hero-copy">
-        <h1 id="hero-headline">קורה — מעבדת קלייה וקפה ספיישלטי</h1>
-        <p id="hero-subhead">פולי קפה מיוחדים בקלייה מדויקת, ישירות ממגדלים נבחרים לספל שלך בתל אביב.</p>
-        <button id="hero-cta" type="button">הזמן טעימה</button>
+    </div>
+    <div class="subscription-row" data-plan="1">
+      <div class="plan-info">
+        <strong class="plan-name">רוסטר</strong>
+        <p class="plan-desc">לחובבי קלייה בינונית עם אופי דומיננטי.</p>
       </div>
-      <div id="weather-badge" class="weather-badge">
-        <span id="weather-temp">--°C</span>
-        <span id="weather-desc">טעימה מומלצת היום</span>
+      <div class="plan-price" id="plan-price-1">149 ₪</div>
+      <ul class="plan-features" id="plan-features-1">
+        <li>500 גרם פולים בחודש</li>
+        <li>משלוח חינם ארצי</li>
+        <li>כוס טעימות חודשית בסניף</li>
+      </ul>
+    </div>
+    <div class="subscription-row" data-plan="2">
+      <div class="plan-info">
+        <strong class="plan-name">מעבדה</strong>
+        <p class="plan-desc">תערובות נדירות ישירות ממעבדת הקלייה.</p>
       </div>
+      <div class="plan-price" id="plan-price-2">249 ₪</div>
+      <ul class="plan-features" id="plan-features-2">
+        <li>1 ק״ג פולים בחודש</li>
+        <li>גישה מוקדמת למהדורות מוגבלות</li>
+        <li>ייעוץ אישי עם ראש הקלייה</li>
+      </ul>
     </div>
-    <div id="photo-frame" class="photo-parallax">
-      <img src="https://image.pollinations.ai/prompt/bright+minimalist+tokyo+specialty+coffee+bar+natural+daylight+limestone+counter+editorial+photography?width=600&height=360&nologo=true&seed=77" alt="דלפק קפה מינימליסטי באור יום">
-    </div>
-  </section>
-
-  <div id="chapter-strip" class="scroll-strip">
-    <div id="scroll-progress">
-      <span id="scroll-pct">0%</span>
-    </div>
-    <div id="chapter-items" class="chapter-items">
-      <div class="chapter-item chapter-active" data-chapter="1">הקליה הראשונה</div>
-      <div class="chapter-item" data-chapter="2">פיתוח הטעם</div>
-      <div class="chapter-item" data-chapter="3">הסיום הכהה</div>
-    </div>
-    <span id="chapter-temp" class="chapter-temp">18°C</span>
-    <svg id="roast-curve" class="roast-curve" viewBox="0 0 100 40" preserveAspectRatio="none">
-      <path d="M0,40 Q50,0 100,40" fill="none" stroke="var(--terracotta)" stroke-width="2" stroke-linecap="round"/>
-    </svg>
   </div>
+</section>
 
-  <section id="brew-lab" class="lab-dark">
-    <div id="blend-selector" class="blend-selector">
-      <div id="blend-options" class="blend-options">
-        <button class="blend-option blend-active" type="button" data-blend="ethiopia">אתיופיה יירגשף</button>
-        <button class="blend-option" type="button" data-blend="colombia">קולומביה הואילה</button>
-        <button class="blend-option" type="button" data-blend="kora-night">תערובת לילה קורה</button>
-      </div>
-    </div>
-    <div id="blend-photo" class="blend-photo">
-      <img src="./assets/asset-96454946.jpg" alt="פולי קפה קלויים בתערובת">
-    </div>
-    <table id="blend-specs" class="spec-table">
-      <thead>
-        <tr>
-          <th>מקור</th>
-          <th>גובה</th>
-          <th>תהליך</th>
-          <th>הערות טעם</th>
-          <th>מתכון חליטה</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>אזור יירגשף, אתיופיה</td>
-          <td>1,900 מטר</td>
-          <td>שטוף</td>
-          <td>הדר, תות שדה, יסמין</td>
-          <td>60 גרם לליטר, 93°C, 2:30 דקות</td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="chart-container">
-      <canvas id="blend-chart"></canvas>
-    </div>
-  </section>
-
-  <section id="subscriptions">
-    <div id="currency-switcher" class="currency-switcher">
-      <button class="currency-btn currency-active" type="button" data-currency="ILS">ILS ₪</button>
-      <button class="currency-btn" type="button" data-currency="USD">USD $</button>
-      <button class="currency-btn" type="button" data-currency="EUR">EUR €</button>
-    </div>
-    <div id="plan-rows" class="plan-rows">
-      <div class="plan-row plan-active" data-plan="studio">
-        <h3>סטודיו</h3>
-        <div class="plan-price">₪99 <span style="font-size:12px;font-weight:400;opacity:0.7;">לחודש</span></div>
-        <ul class="feature-list plan-features">
-          <li>250 גרם פולי קפה בחודש</li>
-          <li>הערות קלייה אישיות לכל משלוח</li>
-          <li>גישה לסדנאות טעימה סגורות</li>
-        </ul>
-      </div>
-      <div class="plan-row" data-plan="roaster">
-        <h3>רוסטר</h3>
-        <div class="plan-price">₪180 <span style="font-size:12px;font-weight:400;opacity:0.7;">לחודש</span></div>
-        <ul class="feature-list plan-features">
-          <li>500 גרם פולי קפה בחודש</li>
-          <li>בחירת פרופיל קלייה מועדף</li>
-          <li>משלוח חודשי עד פתח הבית</li>
-        </ul>
-      </div>
-      <div class="plan-row" data-plan="lab">
-        <h3>מעבדה</h3>
-        <div class="plan-price">₪320 <span style="font-size:12px;font-weight:400;opacity:0.7;">לחודש</span></div>
-        <ul class="feature-list plan-features">
-          <li>1 ק״ג פולי קפה בחודש</li>
-          <li>קלייה בהתאמה אישית מלאה</li>
-          <li>ייעוץ חודשי עם ראש הקלייה</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="visit-section" class="visit-grid">
-    <div id="map"></div>
-    <div class="visit-info">
-      <div id="address" class="address">שינקין 42, תל אביב</div>
-      <table id="hours-table" class="hours-table">
-        <thead>
-          <tr><th>יום</th><th>שעות פתיחה</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>א׳–ה׳</td><td>07:30–19:00</td></tr>
-          <tr><td>ו׳</td><td>07:30–15:00</td></tr>
-          <tr><td>ש׳</td><td>סגור</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <form id="vip-form" class="ticket-stub" novalidate>
-      <div class="form-group">
-        <label for="vip-name">שם מלא</label>
-        <input id="vip-name" type="text" placeholder="שם פרטי ומשפחה">
-        <span class="error-msg" id="vip-name-error"></span>
-      </div>
-      <div class="form-group">
-        <label for="vip-contact">טלפון או אימייל</label>
-        <input id="vip-contact" type="text" placeholder="050-000-0000 או דוא״ל">
-        <span class="error-msg" id="vip-contact-error"></span>
-      </div>
-      <div class="form-group">
-        <label for="vip-date">תאריך</label>
-        <input id="vip-date" type="date">
-        <span class="error-msg" id="vip-date-error"></span>
-      </div>
-      <div class="form-group">
-        <label for="vip-time">שעה</label>
-        <input id="vip-time" type="time">
-        <span class="error-msg" id="vip-time-error"></span>
-      </div>
-      <button id="vip-submit" type="submit">הנפק כרטיס VIP</button>
+<section id="visit-section">
+  <div id="map" class="map"></div>
+  <div id="map-address" class="map-address">שינקין 42, תל אביב</div>
+  <table id="map-hours" class="map-hours">
+    <tbody>
+      <tr><td>ראשון–חמישי</td><td>07:30–19:00</td></tr>
+      <tr><td>שישי</td><td>07:30–15:00</td></tr>
+      <tr><td>שבת</td><td>סגור</td></tr>
+    </tbody>
+  </table>
+  <div class="ticket-stub">
+    <form id="vip-form" class="vip-form">
+      <label for="vip-name">שם מלא</label>
+      <input id="vip-name" name="name" type="text" required placeholder="שם פרטי ומשפחה">
+      <label for="vip-contact">טלפון או אימייל</label>
+      <input id="vip-contact" name="contact" type="text" required placeholder="050-000-0000 או מייל">
+      <label for="vip-date">תאריך</label>
+      <input id="vip-date" name="date" type="date" required>
+      <label for="vip-time">שעה</label>
+      <input id="vip-time" name="time" type="time" required>
+      <button id="vip-submit" type="submit">הנפקת כרטיס VIP</button>
     </form>
-    <div id="vip-confirmation"></div>
-    <div id="qrcode"></div>
-    <canvas id="confetti-canvas" class="confetti-overlay"></canvas>
-  </section>
+    <div id="vip-confirm" class="vip-confirm" style="display:none;">הכרטיס שלך מוכן — הצג בכניסה לסניף.</div>
+    <div id="vip-qr" class="vip-qr qr-code" style="display:none;"></div>
+  </div>
+</section>
 
-  <footer id="footer">
-    <div class="footer-grid">
-      <div class="brand-monogram">ק.ר</div>
-      <div id="footer-links">
-        <a href="#brew-lab">התפריט</a>
-        <a href="#subscriptions">מנויים</a>
-        <a href="#visit-section">הסניף</a>
-        <a href="#vip-form">הזמנת טעימה</a>
-      </div>
-      <div id="footer-copy">© 2024 קורה מעבדת קפה. כל הזכויות שמורות.</div>
+<footer>
+  <div class="footer-grid">
+    <div id="footer-brand" class="footer-brand">KŌRA</div>
+    <div id="footer-contact" class="footer-contact">
+      שינקין 42, תל אביב • 03-000-0000 • hello@kora.coffee
     </div>
-  </footer>
+    <div id="footer-links" class="footer-links">
+      <a href="#hero">התפריט</a>
+      <a href="#brew-lab">תפריט פולים</a>
+      <a href="#subscriptions">מנויים</a>
+      <a href="#visit-section">הסניף</a>
+    </div>
+    <div id="footer-copy" class="footer-copy">© 2024 KŌRA מעבדת קלייה וקפה ספיישלטי. כל הזכויות שמורות.</div>
+  </div>
+</footer>
+
+<canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
+<script>
+(function(){
+  var menuBtn = document.getElementById('menu-btn');
+  var closeNav = document.getElementById('close-nav');
+  var navDrawer = document.getElementById('nav-drawer');
+  var navLinks = document.getElementById('nav-links');
+
+  if(menuBtn) menuBtn.addEventListener('click', function(){ if(navDrawer) navDrawer.classList.add('nav-drawer-open'); });
+  if(closeNav) closeNav.addEventListener('click', function(){ if(navDrawer) navDrawer.classList.remove('nav-drawer-open'); });
+  if(navLinks){
+    navLinks.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){ if(navDrawer) navDrawer.classList.remove('nav-drawer-open'); });
+    });
+  }
+
+  var progress = document.getElementById('scroll-progress');
+  var chapterItems = document.querySelectorAll('#chapter-strip .chapter-item');
+  var chapterTemp = document.getElementById('chapter-temp');
+  var temps = ['18°C','205°C','218°C'];
+
+  function onScroll(){
+    if(!progress) return;
+    var scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+    var scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    var pct = scrollHeight > 0 ? Math.round((scrollTop / scrollHeight) * 100) : 0;
+    progress.style.width = pct + '%';
+    var idx = pct > 80 ? 2 : pct > 50 ? 1 : 0;
+    chapterItems.forEach(function(el,i){ el.classList.toggle('chapter-active', i === idx); });
+    if(chapterTemp) chapterTemp.textContent = temps[idx];
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  chapterItems.forEach(function(el, i){
+    el.addEventListener('click', function(){
+      var target = i === 0 ? 0 : i === 1 ? document.documentElement.scrollHeight * 0.4 : document.documentElement.scrollHeight * 0.8;
+      window.scrollTo({top: target, behavior:'smooth'});
+    });
+  });
+
+  (function(){
+    var tempEl = document.getElementById('weather-temp');
+    var recEl = document.getElementById('weather-rec');
+    var fbTemp = 24;
+    var fbRec = 'מומלץ: אספרסו קלאסי חם';
+    try{
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=32.0753&longitude=34.7748&current_weather=true')
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          var t = (data && data.current_weather && data.current_weather.temperature != null) ? data.current_weather.temperature : fbTemp;
+          if(tempEl) tempEl.textContent = t + '°C';
+          if(recEl) recEl.textContent = t > 27 ? 'מומלץ: קפה קר מרענן' : fbRec;
+        }).catch(function(){
+          if(tempEl) tempEl.textContent = fbTemp + '°C';
+          if(recEl) recEl.textContent = fbRec;
+        });
+    }catch(e){
+      if(tempEl) tempEl.textContent = fbTemp + '°C';
+      if(recEl) recEl.textContent = fbRec;
+    }
+  })();
+
+  var blends = [
+    {name:'אתיופיה יירגשף', origin:'אזור יירגשף, אתיופיה', altitude:'1,900 מ׳', process:'שטוף', notes:'הדר, פריחה, תה ברגמוט', recipe:'60 גרם לליטר, 93°C, 2:30 דקות', temp:'18°C', photo:'./assets/asset-98037ae3.jpg'},
+    {name:'קולומביה הואילה', origin:'הואילה, קולומביה', altitude:'1,700 מ׳', process:'טבעי', notes:'שוקולד חלב, אגוזים, פירות יער', recipe:'55 גרם לליטר, 91°C, 3:00 דקות', temp:'205°C', photo:'./assets/asset-96454946.jpg'},
+    {name:'תערובת לילה קורה', origin:'תערובת ביתית קורה', altitude:'משתנה', process:'מעורב', notes:'קרמל, תבליני חורף, גוף מלא', recipe:'65 גרם לליטר, 95°C, 2:45 דקות', temp:'218°C', photo:'./assets/asset-2a23307b.jpg'}
+  ];
+
+  var blendSelector = document.getElementById('blend-selector');
+  var blendPhoto = document.getElementById('blend-photo');
+  var specEls = {
+    origin: document.getElementById('spec-origin'),
+    altitude: document.getElementById('spec-altitude'),
+    process: document.getElementById('spec-process'),
+    notes: document.getElementById('spec-notes'),
+    recipe: document.getElementById('spec-recipe')
+  };
+  var blendChartCanvas = document.getElementById('blend-chart');
+  var blendChart = null;
+
+  function renderBlend(i){
+    var b = blends[i];
+    if(blendPhoto) blendPhoto.src = b.photo;
+    if(specEls.origin) specEls.origin.textContent = b.origin;
+    if(specEls.altitude) specEls.altitude.textContent = b.altitude;
+    if(specEls.process) specEls.process.textContent = b.process;
+    if(specEls.notes) specEls.notes.textContent = b.notes;
+    if(specEls.recipe) specEls.recipe.textContent = b.recipe;
+    var opts = blendSelector ? blendSelector.querySelectorAll('.blend-option') : [];
+    opts.forEach(function(el, idx){ el.classList.toggle('blend-active', idx === i); });
+    if(blendChartCanvas){
+      if(blendChart) blendChart.destroy();
+      try{
+        var ctx = blendChartCanvas.getContext('2d');
+        blendChart = new Chart(ctx, {
+          type: 'radar',
+          data: {
+            labels: ['גוף','חמיצות','מתיקות','מרירות','ארומה'],
+            datasets: [{
+              label: b.name,
+              data: [7, 6, 8, 4, 9],
+              borderColor: '#B5482A',
+              backgroundColor: 'rgba(181,72,42,0.2)',
+              pointBackgroundColor: '#B5482A'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              r: {
+                angleLines: { color: 'rgba(255,255,255,0.2)' },
+                grid: { color: 'rgba(255,255,255,0.15)' },
+                pointLabels: { color: '#fff', font: { family: 'Heebo' } },
+                ticks: { display: false, color: '#fff' }
+              }
+            }
+          }
+        });
+      }catch(err){ console.error(err); }
+    }
+  }
+  if(blendSelector){
+    blendSelector.querySelectorAll('.blend-option').forEach(function(el, i){
+      el.addEventListener('click', function(){ renderBlend(i); });
+    });
+  }
+  renderBlend(0);
+
+  var curve = document.getElementById('roast-curve');
+  if(curve){
+    var length = curve.getTotalLength ? curve.getTotalLength() : 200;
+    curve.style.strokeDasharray = length;
+    curve.style.strokeDashoffset = length;
+    var start = null;
+    function drawCurve(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts - start) / 1200, 1);
+      curve.style.strokeDashoffset = length * (1 - p);
+      if(p < 1) requestAnimationFrame(drawCurve);
+    }
+    requestAnimationFrame(drawCurve);
+  }
+
+  var basePricesILS = [89, 149, 249];
+  var planPriceEls = [
+    document.getElementById('plan-price-0'),
+    document.getElementById('plan-price-1'),
+    document.getElementById('plan-price-2')
+  ];
+  var currencyBtns = document.querySelectorAll('.currency-btn');
+  var currentRate = { USD: 0.27, EUR: 0.25 };
+
+  (function(){
+    try{
+      fetch('https://api.frankfurter.app/latest?from=ILS&to=USD,EUR')
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          if(data && data.rates){
+            currentRate.USD = data.rates.USD || 0.27;
+            currentRate.EUR = data.rates.EUR || 0.25;
+            updatePrices('ILS');
+          }
+        }).catch(function(){ updatePrices('ILS'); });
+    }catch(e){ updatePrices('ILS'); }
+  })();
+
+  function updatePrices(cur){
+    planPriceEls.forEach(function(el, i){
+      if(!el) return;
+      var val = basePricesILS[i];
+      if(cur === 'USD') val = (val * currentRate.USD).toFixed(2);
+      if(cur === 'EUR') val = (val * currentRate.EUR).toFixed(2);
+      var symbol = cur === 'ILS' ? '₪' : cur === 'USD' ? '$' : '€';
+      el.textContent = val + ' ' + symbol;
+    });
+    currencyBtns.forEach(function(btn){
+      btn.classList.toggle('currency-active', btn.getAttribute('data-currency') === cur);
+    });
+  }
+  currencyBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      updatePrices(btn.getAttribute('data-currency'));
+    });
+  });
+
+  (function(){
+    try{
+      var map = L.map('map', { zoomControl: false }).setView([32.0753, 34.7748], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+      L.marker([32.0753, 34.7748]).addTo(map);
+    }catch(e){
+      var mapEl = document.getElementById('map');
+      if(mapEl) mapEl.innerHTML = '<div style="padding:16px;color:#666;font-family:var(--font-mono);font-size:0.85rem;">מפה אינה זמינה כרגע</div>';
+    }
+  })();
+
+  var vipForm = document.getElementById('vip-form');
+  var vipConfirm = document.getElementById('vip-confirm');
+  var vipQr = document.getElementById('vip-qr');
+  if(vipForm){
+    vipForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      var ok = true;
+      [document.getElementById('vip-name'), document.getElementById('vip-contact'), document.getElementById('vip-date'), document.getElementById('vip-time')].forEach(function(el){
+        if(!el || !el.value.trim()){
+          el.style.borderColor = '#B5482A';
+          ok = false;
+        } else {
+          el.style.borderColor = '';
+        }
+      });
+      if(!ok) return;
+      try{ confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } }); }catch(err){}
+      if(vipForm) vipForm.style.display = 'none';
+      if(vipConfirm) vipConfirm.style.display = 'block';
+      if(vipQr){
+        vipQr.style.display = 'block';
+        try{
+          var name = document.getElementById('vip-name').value.trim();
+          var date = document.getElementById('vip-date').value;
+          var time = document.getElementById('vip-time').value;
+          new QRCode(vipQr, { text: 'KŌRA VIP • ' + name + ' • ' + date + ' ' + time, width: 140, height: 140 });
+        }catch(err){}
+      }
+    });
+  }
+
+  if(window.lucide) window.lucide.createIcons();
+})();
+</script>
 </body>
 </html>
