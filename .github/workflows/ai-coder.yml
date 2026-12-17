@@ -108,6 +108,7 @@ jobs:
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "🤖 AI Build: #${{ github.event.issue.number }}"
+            git pull --rebase -X ours origin main
             git push
           fi
 
