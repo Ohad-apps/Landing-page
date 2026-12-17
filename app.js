@@ -1,243 +1,243 @@
 (() => {
   'use strict';
 
-  // ============================================
-  // STATE & CONFIG
-  // ============================================
-  const state = {
-    weather: null,
-    currencyRates: { ILS: 1, USD: 0.27, EUR: 0.25 },
-    activeRoast: 'ethiopia',
-    activeCurrency: 'ILS',
-    roasts: {
-      ethiopia: {
-        name: 'אתיופיה יירגשף',
-        photo: './assets/asset-fe62bad0.jpg',
-        notes: 'פרחוני, הדרים, יסמין, ברגמוט, גוף קליל',
-        flavor: { acidity: 9, body: 4, sweetness: 7, roast: 3, aroma: 9 }
-      },
-      colombia: {
-        name: 'קולומביה הואילה',
-        photo: './assets/asset-632bffbf.jpg',
-        notes: 'שוקולד חלב, קרמל, תפוח אדום, אגוזי לוז, גוף בינוני',
-        flavor: { acidity: 6, body: 7, sweetness: 8, roast: 5, aroma: 7 }
-      },
-      kora: {
-        name: 'תערובת לילה קורה',
-        photo: './assets/asset-d5c8751e.jpg',
-        notes: 'שוקולד מריר, מולסה, תבלינים, עשן עדין, גוף מלא',
-        flavor: { acidity: 3, body: 9, sweetness: 6, roast: 8, aroma: 8 }
-      }
-    },
-    plans: {
-      studio: { name: 'סטודיו', baseILS: 89, desc: 'שקית 250ג׳ בחודש + גישה לסדנאות' },
-      roaster: { name: 'רוסטר', baseILS: 169, desc: '2 שקיות 250ג׳ + טעימה חודשית + 10% הנחה' },
-      lab: { name: 'מעבדה', baseILS: 299, desc: '4 שקיות + טעימות VIP + קלייה מותאמת + משלוח חינם' }
-    }
-  };
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sections = Array.from({ length: 6 }, (_, i) => document.getElementById(`section-0${i + 1}`)).filter(Boolean);
+  const sectionNumbers = Array.from({ length: 6 }, (_, i) => document.getElementById(`section-number-${i + 1}`)).filter(Boolean);
+  const scrollProgress = document.getElementById('scroll-progress');
+  const heroImage = document.getElementById('hero-image');
+  const heroHeadline = document.getElementById('hero-headline');
+  const hairlineRule = document.getElementById('hairline-rule');
+  const roastTemp = document.getElementById('roast-temp');
+  const roastCurve = document.getElementById('roast-curve');
+  const roastBlendName = document.getElementById('roast-blend-name');
+  const roastBlendNotes = document.getElementById('roast-blend-notes');
+  const roastTabs = document.getElementById('roast-tabs');
+  const flavorChartCanvas = document.getElementById('flavor-chart');
+  const subPlans = document.getElementById('sub-plans');
+  const subCurrency = document.getElementById('sub-currency');
+  const vipForm = document.getElementById('vip-form');
+  const vipName = document.getElementById('vip-name');
+  const vipEmail = document.getElementById('vip-email');
+  const vipQr = document.getElementById('vip-qr');
+  const vipPass = document.getElementById('vip-pass');
+  const confettiCanvas = document.getElementById('confetti-canvas');
+  const navToggle = document.getElementById('nav-toggle');
+  const navMenu = document.getElementById('nav-menu');
+  const mapDiv = document.getElementById('map');
+  const weatherTemp = document.getElementById('weather-temp');
+  const weatherCondition = document.getElementById('weather-condition');
+  const weatherDrink = document.getElementById('weather-drink');
+  const weatherCard = document.getElementById('weather-card');
 
-  const CURRENCY_SYMBOLS = { ILS: '₪', USD: '$', EUR: '€' };
-  const FLAVOR_LABELS = ['חמיצות', 'גוף', 'מתיקות', 'דרגת קלייה', 'ארומה'];
-  const FLAVOR_KEYS = ['acidity', 'body', 'sweetness', 'roast', 'aroma'];
+  const blends = [
+    { id: 'ethiopia', name: 'אתיופיה יירגשף', notes: 'יסמין, ברגמוט, אפרסק לבן, גוף משיי', flavor: [8, 9, 7, 6, 8, 7], img: './assets/asset-fe62bad0.jpg', tempCurve: [18, 95, 165, 195, 205, 210, 218] },
+    { id: 'colombia', name: 'קולומביה הואילה', notes: 'שוקולד חלב, קרמל, תפוח ירוק, חמיצות מאוזנת', flavor: [7, 7, 8, 8, 7, 8], img: './assets/asset-632bffbf.jpg', tempCurve: [18, 90, 160, 190, 202, 208, 216] },
+    { id: 'night', name: 'תערובת לילה', notes: 'שוקולד מריר, אגוזי לוז, דבש, גוף מלא', flavor: [6, 6, 9, 9, 6, 9], img: './assets/asset-e1756aa1.jpg', tempCurve: [18, 85, 155, 185, 200, 212, 218] }
+  ];
 
-  // ============================================
-  // DOM REFERENCES (with null guards)
-  // ============================================
-  const $ = (id) => document.getElementById(id);
-  const $$ = (sel, ctx = document) => ctx.querySelectorAll(sel);
+  const plans = [
+    { id: 'studio', name: 'סטודיו', basePrice: 89, desc: '250 גר׳ לחודש, קלייה טרייה שבועית, משלוח חינם' },
+    { id: 'roaster', name: 'רוסטר', basePrice: 169, desc: '500 גר׳ לחודש, גישה למיקרו-לוטים, כוס טעימה חודשית' },
+    { id: 'lab', name: 'מעבדה', basePrice: 299, desc: '1 ק״ג לחודש, סדנת קלייה רבעונית, קפה נסיוני בלעדי' }
+  ];
 
-  const els = {
-    header: $('kora-header'),
-    navToggle: $('nav-toggle'),
-    navMenu: $('nav-menu'),
-    heroCta: $('hero-cta'),
-    weatherTemp: $('weather-temp'),
-    weatherDrink: $('weather-drink'),
-    roastTabs: $('roast-tabs'),
-    roastCard: $('roast-card'),
-    roastPhoto: $('roast-photo'),
-    roastNotes: $('roast-notes'),
-    flavorChart: $('flavor-chart'),
-    planCards: $('plan-cards'),
-    currencyBtns: $$('currency-btn'),
-    mapContainer: $('map-container'),
-    bookingForm: $('booking-form'),
-    guestName: $('guest-name'),
-    guestContact: $('guest-contact'),
-    bookingDate: $('booking-date'),
-    bookingSlot: $('booking-slot'),
-    bookingSubmit: $('booking-submit'),
-    bookingStatus: $('booking-status'),
-    qrContainer: $('qr-container'),
-    passModal: $('pass-modal'),
-    closePass: $('close-pass'),
-    footerYear: $('footer-year')
-  };
+  let currentBlend = 0;
+  let currentCurrency = 'ILS';
+  let rates = { ILS: 1, USD: 0.27, EUR: 0.25 };
+  let flavorChart = null;
+  let map = null;
+  let scrollY = 0;
+  let maxScroll = 0;
+  let sectionProgress = [0, 0, 0, 0, 0, 0];
+  let weatherData = null;
 
-  // ============================================
-  // UTILITIES
-  // ============================================
-  const fmt = (n, c) => `${CURRENCY_SYMBOLS[c]}${n.toLocaleString('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-  const setText = (el, txt) => { if (el) el.textContent = txt; };
-  const setHTML = (el, html) => { if (el) el.innerHTML = html; };
-  const addClass = (el, cls) => el?.classList.add(cls);
-  const removeClass = (el, cls) => el?.classList.remove(cls);
-  const toggleClass = (el, cls, force) => el?.classList.toggle(cls, force);
-  const on = (el, evt, fn, opts) => el?.addEventListener(evt, fn, opts);
-  const off = (el, evt, fn) => el?.removeEventListener(evt, fn);
-
-  // ============================================
-  // HEADER & NAV
-  // ============================================
-  function initHeader() {
-    on(els.navToggle, 'click', () => {
-      const expanded = els.navToggle.getAttribute('aria-expanded') === 'true';
-      els.navToggle.setAttribute('aria-expanded', !expanded);
-      toggleClass(els.navMenu, 'nav-open', !expanded);
-      toggleClass(els.navToggle, 'active', !expanded);
-    });
-
-    $$('.nav-link', els.navMenu).forEach(link => {
-      on(link, 'click', () => {
-        els.navMenu.classList.remove('nav-open');
-        els.navToggle.setAttribute('aria-expanded', 'false');
-        els.navToggle.classList.remove('active');
-      });
-    });
-
-    // Sticky glass effect on scroll
-    let lastY = 0;
-    on(window, 'scroll', () => {
-      const y = window.scrollY;
-      if (y > 20) addClass(els.header, 'scrolled');
-      else removeClass(els.header, 'scrolled');
-      lastY = y;
-    }, { passive: true });
-
-    // Smooth scroll for hero CTA
-    on(els.heroCta, 'click', (e) => {
-      e.preventDefault();
-      const target = $('booking');
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      target?.focus();
-    });
-  }
-
-  // ============================================
-  // WEATHER BREW RECOMMENDER (Open-Meteo)
-  // ============================================
-  async function fetchWeather() {
-    try {
-      const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=32.0853&longitude=34.7818&current_weather=true', { 
-        signal: AbortSignal.timeout(5000) 
-      });
-      if (!res.ok) throw new Error('Weather fetch failed');
-      const data = await res.json();
-      state.weather = data.current_weather;
-      renderWeather();
-    } catch (err) {
-      console.warn('Weather API failed, using fallback:', err);
-      state.weather = { temperature: 24, windspeed: 10, weathercode: 0 };
-      renderWeather();
-    }
-  }
-
-  function renderWeather() {
-    const { temperature } = state.weather;
-    const isCool = temperature < 20;
-    const drink = isCool 
-      ? 'אספרסו חם / V60 — מושלם לבוקר קריר' 
-      : 'קולד ברו / אספרסו טוניק — מרענן ליום חם';
-    
-    setText(els.weatherTemp, `${Math.round(temperature)}°C`);
-    setText(els.weatherDrink, drink);
-    addClass(els.weatherDrink, 'loaded');
-  }
-
-  // ============================================
-  // CURRENCY RATES (Frankfurter)
-  // ============================================
-  async function fetchCurrencyRates() {
-    try {
-      const res = await fetch('https://api.frankfurter.app/latest?from=ILS&to=USD,EUR', { 
-        signal: AbortSignal.timeout(5000) 
-      });
-      if (!res.ok) throw new Error('Currency fetch failed');
-      const data = await res.json();
-      state.currencyRates = { ILS: 1, ...data.rates };
-    } catch (err) {
-      console.warn('Currency API failed, using fallback rates:', err);
-      state.currencyRates = { ILS: 1, USD: 0.27, EUR: 0.25 };
-    }
-    renderPlans();
-    updateCurrencyButtons();
-  }
-
-  function updateCurrencyButtons() {
-    els.currencyBtns.forEach(btn => {
-      const curr = btn.dataset.currency;
-      toggleClass(btn, 'currency-active', curr === state.activeCurrency);
-      btn.setAttribute('aria-pressed', curr === state.activeCurrency);
-    });
-  }
-
-  function convertPrice(ils) {
-    const rate = state.currencyRates[state.activeCurrency] || 1;
-    return Math.round(ils * rate);
-  }
-
-  // ============================================
-  // ROAST TABS & FLAVOR CHART (Chart.js)
-  // ============================================
-  let flavorChartInstance = null;
-
-  function initRoastTabs() {
-    $$('.roast-tab', els.roastTabs).forEach(tab => {
-      on(tab, 'click', () => {
-        const roast = tab.dataset.roast;
-        if (roast === state.activeRoast) return;
-        state.activeRoast = roast;
-        $$('.roast-tab', els.roastTabs).forEach(t => {
-          removeClass(t, 'roast-tab-active');
-          t.setAttribute('aria-selected', 'false');
-        });
-        addClass(tab, 'roast-tab-active');
-        tab.setAttribute('aria-selected', 'true');
-        renderRoastCard();
-        updateFlavorChart();
-      });
-    });
-    renderRoastCard();
+  function init() {
+    setupNavigation();
+    setupRoastTabs();
+    setupCurrencySwitcher();
+    setupVipForm();
     initFlavorChart();
+    fetchWeather();
+    fetchCurrencyRates();
+    initMap();
+    setupMonograms();
+    if (!prefersReduced) requestAnimationFrame(scrollLoop);
+    else applyReducedMotionStyles();
+    updateTheme();
   }
 
-  function renderRoastCard() {
-    const roast = state.roasts[state.activeRoast];
-    if (!roast) return;
-    setText(els.roastCard.querySelector('h3'), roast.name);
-    if (els.roastPhoto) els.roastPhoto.src = roast.photo;
-    setText(els.roastNotes, roast.notes);
+  function setupNavigation() {
+    navToggle?.addEventListener('click', () => {
+      const expanded = navToggle.getAttribute('aria-expanded') === 'true';
+      navToggle.setAttribute('aria-expanded', !expanded);
+      navMenu?.classList.toggle('open');
+    });
+    navMenu?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      navMenu.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    }));
+  }
+
+  function setupMonograms() {
+    const roaster = document.getElementById('monogram-roaster');
+    const review1 = document.getElementById('monogram-review1');
+    const review2 = document.getElementById('monogram-review2');
+    if (roaster) roaster.textContent = 'ר.ק';
+    if (review1) review1.textContent = 'ד.מ';
+    if (review2) review2.textContent = 'ש.א';
+  }
+
+  function applyReducedMotionStyles() {
+    document.documentElement.classList.add('no-motion');
+    sections.forEach(s => s?.classList.add('reveal-clip'));
+    if (heroImage) heroImage.style.transform = 'none';
+    if (hairlineRule) hairlineRule.style.transform = 'scaleX(1)';
+  }
+
+  function scrollLoop() {
+    scrollY = window.scrollY;
+    maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const overallProgress = maxScroll > 0 ? Math.min(scrollY / maxScroll, 1) : 0;
+
+    if (scrollProgress) scrollProgress.style.transform = `scaleX(${overallProgress})`;
+
+    updateSectionProgress();
+    updateHeroParallax(overallProgress);
+    updateStickyRoast();
+    updateTheme();
+    updateReveals();
+
+    requestAnimationFrame(scrollLoop);
+  }
+
+  function updateSectionProgress() {
+    const viewportCenter = scrollY + window.innerHeight / 2;
+    sections.forEach((section, i) => {
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      const sectionTop = rect.top + scrollY;
+      const sectionHeight = rect.height;
+      const start = sectionTop - window.innerHeight / 2;
+      const end = sectionTop + sectionHeight - window.innerHeight / 2;
+      let p = 0;
+      if (viewportCenter <= start) p = 0;
+      else if (viewportCenter >= end) p = 1;
+      else p = (viewportCenter - start) / (end - start);
+      sectionProgress[i] = Math.max(0, Math.min(1, p));
+      section.style.setProperty('--p', p.toFixed(3));
+    });
+  }
+
+  function updateHeroParallax(overallProgress) {
+    if (!heroImage || !heroHeadline) return;
+    const heroSection = document.getElementById('section-01');
+    if (!heroSection) return;
+    const rect = heroSection.getBoundingClientRect();
+    const heroProgress = rect.bottom > 0 && rect.top < window.innerHeight
+      ? 1 - Math.max(0, Math.min(1, rect.bottom / window.innerHeight))
+      : rect.bottom <= 0 ? 1 : 0;
+
+    const scale = 1 + heroProgress * 0.12;
+    const translateY = heroProgress * -60;
+    heroImage.style.transform = `translateY(${translateY}px) scale(${scale})`;
+    heroHeadline.style.transform = `translateY(${heroProgress * -30}px)`;
+    heroHeadline.style.opacity = (1 - heroProgress * 0.8).toFixed(2);
+  }
+
+  function updateStickyRoast() {
+    const roastSection = document.getElementById('section-03');
+    if (!roastSection || !roastTemp || !roastCurve) return;
+    const rect = roastSection.getBoundingClientRect();
+    if (rect.top <= 0 && rect.bottom > window.innerHeight) {
+      const p = Math.min(1, Math.max(0, -rect.top / (rect.height - window.innerHeight)));
+      const blend = blends[currentBlend];
+      const tempStart = 18;
+      const tempEnd = blend.tempCurve[blend.tempCurve.length - 1];
+      const currentTemp = Math.round(tempStart + (tempEnd - tempStart) * p);
+      roastTemp.textContent = `${currentTemp}°C`;
+
+      const curveLength = roastCurve.getTotalLength ? roastCurve.getTotalLength() : 1000;
+      const offset = curveLength * (1 - p);
+      roastCurve.style.strokeDashoffset = offset;
+    }
+  }
+
+  function updateTheme() {
+    const root = document.documentElement;
+    const p1 = sectionProgress[0] || 0;
+    const p2 = sectionProgress[1] || 0;
+    const p3 = sectionProgress[2] || 0;
+    const p4 = sectionProgress[3] || 0;
+    const p5 = sectionProgress[4] || 0;
+    const p6 = sectionProgress[5] || 0;
+
+    if (p1 > 0.5 || p2 > 0.5) {
+      root.classList.add('matte-bg');
+      root.classList.remove('parchment-bg', 'dark-bg');
+    } else if (p3 > 0.5 || p4 > 0.5) {
+      root.classList.add('parchment-bg');
+      root.classList.remove('matte-bg', 'dark-bg');
+    } else {
+      root.classList.add('dark-bg');
+      root.classList.remove('matte-bg', 'parchment-bg');
+    }
+  }
+
+  function updateReveals() {
+    sections.forEach((section, i) => {
+      if (!section) return;
+      const p = sectionProgress[i];
+      const reveals = section.querySelectorAll('.reveal-clip');
+      reveals.forEach(el => {
+        const clip = `inset(0 ${100 - p * 100}% 0 0)`;
+        el.style.clipPath = clip;
+        el.style.webkitClipPath = clip;
+      });
+      const hairlines = section.querySelectorAll('.hairline');
+      hairlines.forEach(el => {
+        el.style.transform = `scaleX(${p})`;
+      });
+    });
+  }
+
+  function setupRoastTabs() {
+    if (!roastTabs) return;
+    roastTabs.querySelectorAll('button').forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        roastTabs.querySelectorAll('button').forEach(b => b.classList.remove('blend-active'));
+        btn.classList.add('blend-active');
+        currentBlend = idx;
+        updateBlendDisplay();
+      });
+    });
+    updateBlendDisplay();
+  }
+
+  function updateBlendDisplay() {
+    const blend = blends[currentBlend];
+    if (roastBlendName) roastBlendName.textContent = blend.name;
+    if (roastBlendNotes) roastBlendNotes.textContent = blend.notes;
+    updateFlavorChart(blend.flavor);
+    const activeImg = document.querySelector('.roast-chapter .blend-active img');
+    if (activeImg) activeImg.src = blend.img;
   }
 
   function initFlavorChart() {
-    if (!window.Chart || !els.flavorChart) return;
-    const ctx = els.flavorChart.getContext('2d');
-    const roast = state.roasts[state.activeRoast];
-    const data = FLAVOR_KEYS.map(k => roast.flavor[k]);
-
-    flavorChartInstance = new Chart(ctx, {
+    if (!flavorChartCanvas || typeof Chart === 'undefined') return;
+    const ctx = flavorChartCanvas.getContext('2d');
+    flavorChart = new Chart(ctx, {
       type: 'radar',
       data: {
-        labels: FLAVOR_LABELS,
+        labels: ['ארומה', 'חמיצות', 'גוף', 'מתיקות', 'אפטרטייסט', 'איזון'],
         datasets: [{
           label: 'פרופיל טעם',
-          data,
-          backgroundColor: 'rgba(217, 119, 6, 0.15)',
-          borderColor: '#d97706',
+          data: blends[0].flavor,
+          backgroundColor: 'rgba(164, 90, 54, 0.15)',
+          borderColor: '#A45A36',
           borderWidth: 2,
-          pointBackgroundColor: '#d97706',
-          pointBorderColor: '#fafaf9',
-          pointBorderWidth: 2,
+          pointBackgroundColor: '#A45A36',
+          pointBorderColor: '#F2ECE4',
           pointRadius: 4,
           pointHoverRadius: 6
         }]
@@ -245,418 +245,151 @@
       options: {
         responsive: true,
         maintainAspectRatio: true,
-        animation: { duration: 600, easing: 'easeOutQuart' },
+        animation: { duration: 800, easing: 'easeOutQuart' },
         scales: {
           r: {
             min: 0, max: 10,
-            ticks: { display: false, stepSize: 2 },
-            grid: { color: 'rgba(250,250,249,0.08)' },
-            angleLines: { color: 'rgba(250,250,249,0.08)' },
-            pointLabels: { 
-              color: '#fafaf9', 
-              font: { family: 'Heebo', size: 11, weight: 500 },
-              padding: 12
-            }
+            grid: { color: 'rgba(25, 22, 20, 0.1)' },
+            angleLines: { color: 'rgba(25, 22, 20, 0.1)' },
+            pointLabels: { font: { family: 'Heebo', size: 11 }, color: '#191614' },
+            ticks: { display: false }
           }
         },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: '#1c1917',
-            titleColor: '#fafaf9',
-            bodyColor: '#d97706',
-            borderColor: 'rgba(217,119,6,0.3)',
-            borderWidth: 1,
-            padding: 12,
-            titleFont: { family: 'Heebo', size: 13 },
-            bodyFont: { family: 'Heebo', size: 12 }
-          }
-        }
+        plugins: { legend: { display: false } }
       }
     });
   }
 
-  function updateFlavorChart() {
-    if (!flavorChartInstance) return;
-    const roast = state.roasts[state.activeRoast];
-    const data = FLAVOR_KEYS.map(k => roast.flavor[k]);
-    flavorChartInstance.data.datasets[0].data = data;
-    flavorChartInstance.update('active');
+  function updateFlavorChart(data) {
+    if (flavorChart) {
+      flavorChart.data.datasets[0].data = data;
+      flavorChart.update('active');
+    }
   }
 
-  // ============================================
-  // SUBSCRIPTION PLANS
-  // ============================================
-  function renderPlans() {
-    if (!els.planCards) return;
-    const currency = state.activeCurrency;
-    els.planCards.innerHTML = Object.entries(state.plans).map(([key, plan]) => `
-      <article class="plan-card glass" data-plan="${key}">
-        <header>
-          <h3>${plan.name}</h3>
-          <p class="plan-desc">${plan.desc}</p>
-        </header>
-        <div class="plan-price-row">
-          <span class="plan-price" data-base="${plan.baseILS}">${fmt(convertPrice(plan.baseILS), currency)}</span>
-          <span class="plan-period">/חודש</span>
-        </div>
-        <button class="btn-primary plan-cta" data-plan="${key}">בחירת תוכנית</button>
-      </article>
-    `).join('');
+  async function fetchWeather() {
+    try {
+      const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=32.0853&longitude=34.7818&current_weather=true');
+      if (!res.ok) throw new Error('Weather fetch failed');
+      const data = await res.json();
+      weatherData = data.current_weather;
+      updateWeatherDisplay();
+    } catch {
+      weatherCard?.classList.add('weather-offline');
+      if (weatherTemp) weatherTemp.textContent = '24°C';
+      if (weatherCondition) weatherCondition.textContent = 'מצב לא זמין — מצב אופליין';
+      if (weatherDrink) weatherDrink.textContent = 'המלצה: קפה קר ניטרו';
+    }
+  }
 
-    // Re-bind plan CTAs
-    $$('.plan-cta', els.planCards).forEach(btn => {
-      on(btn, 'click', () => handlePlanSelect(btn.dataset.plan));
+  function updateWeatherDisplay() {
+    if (!weatherData) return;
+    const temp = Math.round(weatherData.temperature);
+    const code = weatherData.weathercode;
+    let condition = '', drink = '';
+    if (code === 0) { condition = 'שמיים בהירים'; drink = temp > 25 ? 'קפה קר ניטרו' : 'אספרסו כפול'; }
+    else if (code <= 3) { condition = 'מעונן חלקית'; drink = 'פילטר וי-60'; }
+    else if (code <= 48) { condition = 'ערפל'; drink = 'קפה חם עם הל'; }
+    else if (code <= 67) { condition = 'גשם'; drink = 'קפה קר יפני'; }
+    else if (code <= 77) { condition = 'שלג/ברד'; drink = 'מוקה חם'; }
+    else if (code <= 82) { condition = 'גשם חזק'; drink = 'קפה קר ניטרו'; }
+    else if (code <= 99) { condition = 'סערה'; drink = 'אספרסו כפול'; }
+    if (weatherTemp) weatherTemp.textContent = `${temp}°C`;
+    if (weatherCondition) weatherCondition.textContent = condition;
+    if (weatherDrink) weatherDrink.textContent = `המלצה: ${drink}`;
+  }
+
+  async function fetchCurrencyRates() {
+    try {
+      const res = await fetch('https://api.frankfurter.app/latest?from=ILS&to=USD,EUR');
+      if (!res.ok) throw new Error('Currency fetch failed');
+      const data = await res.json();
+      rates = { ILS: 1, USD: data.rates.USD, EUR: data.rates.EUR };
+      updateSubscriptionPrices();
+    } catch {
+      rates = { ILS: 1, USD: 0.27, EUR: 0.25 };
+      updateSubscriptionPrices();
+    }
+  }
+
+  function setupCurrencySwitcher() {
+    if (!subCurrency) return;
+    subCurrency.addEventListener('change', e => {
+      currentCurrency = e.target.value;
+      updateSubscriptionPrices();
     });
   }
 
-  function handlePlanSelect(planKey) {
-    const plan = state.plans[planKey];
-    const price = fmt(convertPrice(plan.baseILS), state.activeCurrency);
-    // Visual feedback
-    $$('.plan-card', els.planCards).forEach(c => removeClass(c, 'plan-card-active'));
-    const card = $(`[data-plan="${planKey}"]`);
-    addClass(card, 'plan-card-active');
-    // Could open modal or scroll to booking - for now just feedback
-    card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
-  function initCurrencyToggle() {
-    els.currencyBtns.forEach(btn => {
-      on(btn, 'click', () => {
-        const curr = btn.dataset.currency;
-        if (curr === state.activeCurrency) return;
-        state.activeCurrency = curr;
-        updateCurrencyButtons();
-        // Update all price displays
-        $$('.plan-price', els.planCards).forEach(el => {
-          const base = parseInt(el.dataset.base, 10);
-          setText(el, fmt(convertPrice(base), state.activeCurrency));
-        });
-      });
+  function updateSubscriptionPrices() {
+    if (!subPlans) return;
+    const symbol = currentCurrency === 'ILS' ? '₪' : currentCurrency === 'USD' ? '$' : '€';
+    const rate = rates[currentCurrency] || 1;
+    subPlans.querySelectorAll('.plan-card').forEach((card, i) => {
+      const priceEl = card.querySelector('[data-price]');
+      if (priceEl) {
+        const converted = Math.round(plans[i].basePrice * rate);
+        priceEl.textContent = `${symbol}${converted}`;
+      }
     });
   }
 
-  // ============================================
-  // LEAFLET MAP
-  // ============================================
   function initMap() {
-    if (!window.L || !els.mapContainer) return;
-    
-    // Ensure container has explicit height
-    els.mapContainer.style.height = '240px';
-    els.mapContainer.style.borderRadius = '16px';
-
-    const map = L.map('map', {
-      center: [32.0753, 34.7748],
-      zoom: 16,
-      zoomControl: false,
-      scrollWheelZoom: false,
-      draggable: true,
-      touchZoom: true
-    });
-
+    if (!mapDiv || typeof L === 'undefined') return;
+    map = L.map('map', { zoomControl: false, attributionControl: false }).setView([32.0753, 34.7748], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19
     }).addTo(map);
+    L.marker([32.0753, 34.7748]).addTo(map)
+      .bindPopup('KŌRA קורה — מעבדת קלייה וקפה ספיישלטי')
+      .openPopup();
+    const attribution = document.getElementById('map-attribution');
+    if (attribution) attribution.innerHTML = '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  }
 
-    // Custom marker
-    const customIcon = L.divIcon({
-      className: 'kora-marker',
-      html: `<div class="marker-pin" aria-hidden="true"><span class="marker-dot"></span></div>`,
-      iconSize: [40, 40],
-      iconAnchor: [20, 40]
+  function setupVipForm() {
+    if (!vipForm) return;
+    vipForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = vipName?.value.trim();
+      const email = vipEmail?.value.trim();
+      if (!name || !email || !email.includes('@')) return;
+      generateQrPass(name, email);
+      triggerConfetti();
     });
+  }
 
-    const marker = L.marker([32.0753, 34.7748], { icon: customIcon }).addTo(map);
-    marker.bindPopup(`
-      <div class="map-popup" dir="rtl">
-        <strong>KŌRA — מעבדת קלייה וקפה ספיישלטי</strong><br>
-        רחוב הרצל 16, תל אביב<br>
-        <span class="popup-hours">פתוח: א׳-ה׳ 07:00-22:00, ו׳ 08:00-16:00</span>
-      </div>
-    `, { 
-      className: 'kora-popup',
-      maxWidth: 280
+  function generateQrPass(name, email) {
+    if (!vipQr || !vipPass || typeof QRCode === 'undefined') return;
+    vipQr.innerHTML = '';
+    const passData = JSON.stringify({ name, email, tier: 'VIP', issued: new Date().toISOString(), id: 'KORA-' + Math.random().toString(36).substr(2, 9).toUpperCase() });
+    new QRCode(vipQr, {
+      text: passData,
+      width: 160,
+      height: 160,
+      colorDark: '#14110F',
+      colorLight: '#F2ECE4',
+      correctLevel: QRCode.CorrectLevel.M
     });
-
-    // Open popup on load for mobile
-    setTimeout(() => marker.openPopup(), 800);
-
-    // Add zoom controls in bottom-right
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
-  }
-
-  // ============================================
-  // BOOKING FORM & QR PASS
-  // ============================================
-  function initBookingForm() {
-    if (!els.bookingForm) return;
-
-    // Set min date to today
-    const today = new Date().toISOString().split('T')[0];
-    if (els.bookingDate) els.bookingDate.min = today;
-
-    // Populate time slots
-    if (els.bookingSlot) {
-      const slots = [
-        '09:00', '10:00', '11:00', '12:00', '13:00', '14:00',
-        '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'
-      ];
-      els.bookingSlot.innerHTML = '<option value="">בחר שעה</option>' + 
-        slots.map(s => `<option value="${s}">${s}</option>`).join('');
-    }
-
-    on(els.bookingForm, 'submit', handleBookingSubmit);
-  }
-
-  function validateForm() {
-    const errors = [];
-    const name = els.guestName?.value.trim();
-    const contact = els.guestContact?.value.trim();
-    const date = els.bookingDate?.value;
-    const slot = els.bookingSlot?.value;
-
-    if (!name) errors.push({ field: 'guest-name', msg: 'נא להזין שם מלא' });
-    else if (name.length < 2) errors.push({ field: 'guest-name', msg: 'שם קצר מדי' });
-
-    if (!contact) errors.push({ field: 'guest-contact', msg: 'נא להזין טלפון או אימייל' });
-    else if (!/^[\d\s\-\+\(\)]{9,}$/.test(contact) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
-      errors.push({ field: 'guest-contact', msg: 'טלפון או אימייל לא תקין' });
-    }
-
-    if (!date) errors.push({ field: 'booking-date', msg: 'נא לבחור תאריך' });
-    else {
-      const selected = new Date(date);
-      const now = new Date();
-      now.setHours(0,0,0,0);
-      if (selected < now) errors.push({ field: 'booking-date', msg: 'התאריך כבר עבר' });
-    }
-
-    if (!slot) errors.push({ field: 'booking-slot', msg: 'נא לבחור שעה' });
-
-    return { valid: errors.length === 0, errors };
-  }
-
-  function showFieldError(fieldId, msg) {
-    const field = $(fieldId);
-    const group = field?.closest('.form-group');
-    if (!group) return;
-    removeClass(group, 'valid');
-    addClass(group, 'invalid');
-    let errEl = group.querySelector('.field-error');
-    if (!errEl) {
-      errEl = document.createElement('span');
-      errEl.className = 'field-error';
-      group.appendChild(errEl);
-    }
-    setText(errEl, msg);
-    field?.setAttribute('aria-invalid', 'true');
-    field?.setAttribute('aria-describedby', `${fieldId}-error`);
-    errEl.id = `${fieldId}-error`;
-  }
-
-  function clearFieldError(fieldId) {
-    const field = $(fieldId);
-    const group = field?.closest('.form-group');
-    if (!group) return;
-    removeClass(group, 'invalid');
-    addClass(group, 'valid');
-    const errEl = group.querySelector('.field-error');
-    errEl?.remove();
-    field?.removeAttribute('aria-invalid');
-    field?.removeAttribute('aria-describedby');
-  }
-
-  function clearAllErrors() {
-    ['guest-name', 'guest-contact', 'booking-date', 'booking-slot'].forEach(clearFieldError);
-  }
-
-  async function handleBookingSubmit(e) {
-    e.preventDefault();
-    clearAllErrors();
-
-    const { valid, errors } = validateForm();
-    if (!valid) {
-      errors.forEach(err => showFieldError(err.field, err.msg));
-      const firstInvalid = $('[aria-invalid="true"]');
-      firstInvalid?.focus();
-      return;
-    }
-
-    // Disable submit during processing
-    els.bookingSubmit.disabled = true;
-    els.bookingSubmit.textContent = 'מפיק כרטיס...';
-
-    // Simulate processing delay
-    await new Promise(r => setTimeout(r, 800));
-
-    // Generate reservation code
-    const reservationCode = `KORA-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
-    const guestName = els.guestName.value.trim();
-    const contact = els.guestContact.value.trim();
-    const date = els.bookingDate.value;
-    const slot = els.bookingSlot.value;
-
-    // Trigger confetti
-    triggerConfetti();
-
-    // Generate QR Code
-    generateQRCode(reservationCode, guestName, contact, date, slot);
-
-    // Show pass modal
-    showPassModal(reservationCode, guestName, date, slot);
-
-    // Reset form
-    els.bookingForm.reset();
-    clearAllErrors();
-    els.bookingSubmit.disabled = false;
-    els.bookingSubmit.textContent = 'אישור והפקת כרטיס VIP';
+    vipPass.classList.add('active');
+    const passNameEl = vipPass.querySelector('.pass-name');
+    if (passNameEl) passNameEl.textContent = name;
+    const passEmailEl = vipPass.querySelector('.pass-email');
+    if (passEmailEl) passEmailEl.textContent = email;
   }
 
   function triggerConfetti() {
-    if (!window.confetti) return;
-    const duration = 1200;
-    const end = Date.now() + duration;
-    const colors = ['#d97706', '#fafaf9', '#92400e', '#fde68a'];
-
-    (function frame() {
+    if (typeof confetti === 'function' && confettiCanvas) {
       confetti({
-        particleCount: 3,
-        angle: 90,
-        spread: 55,
-        startVelocity: 45,
-        colors,
-        origin: { x: 0.5, y: 0.7 },
-        ticks: 100,
-        gravity: 0.8,
+        canvas: confettiCanvas,
+        particleCount: 120,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#A45A36', '#F2ECE4', '#14110F', '#EDE6DC'],
         scalar: 1.2
       });
-      if (Date.now() < end) requestAnimationFrame(frame);
-    })();
-  }
-
-  function generateQRCode(code, name, contact, date, slot) {
-    if (!window.QRCode || !els.qrContainer) return;
-    
-    const qrData = JSON.stringify({
-      code, name, contact, date, slot,
-      venue: 'KŌRA Coffee Lab',
-      address: 'הרצל 16, תל אביב',
-      issued: new Date().toISOString()
-    });
-
-    els.qrContainer.innerHTML = '';
-    new QRCode(els.qrContainer, {
-      text: qrData,
-      width: 180,
-      height: 180,
-      colorDark: '#0c0a09',
-      colorLight: '#fafaf9',
-      correctLevel: QRCode.CorrectLevel.M
-    });
-  }
-
-  function showPassModal(code, name, date, slot) {
-    if (!els.passModal) return;
-    
-    const formattedDate = new Date(date).toLocaleDateString('he-IL', { 
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
-    });
-
-    const passHTML = `
-      <div class="pass-card glass" role="dialog" aria-modal="true" aria-labelledby="pass-title">
-        <button class="pass-close" id="close-pass" aria-label="סגירת כרטיס">&times;</button>
-        <div class="pass-header">
-          <span class="pass-badge">VIP TASTING PASS</span>
-          <h2 id="pass-title">KŌRA Coffee Lab</h2>
-        </div>
-        <div class="pass-body">
-          <div class="pass-field"><span class="pass-label">אורח</span><span class="pass-value">${name}</span></div>
-          <div class="pass-field"><span class="pass-label">תאריך</span><span class="pass-value">${formattedDate}</span></div>
-          <div class="pass-field"><span class="pass-label">שעה</span><span class="pass-value">${slot}</span></div>
-          <div class="pass-field"><span class="pass-label">קוד הזמנה</span><span class="pass-value code">${code}</span></div>
-        </div>
-        <div class="pass-qr" id="qr-container"></div>
-        <p class="pass-note">הציגו קוד QR זה בכניסה למעבדת הטעימות</p>
-      </div>
-    `;
-
-    els.passModal.innerHTML = passHTML;
-    els.passModal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-
-    // Re-generate QR in modal
-    const modalQr = els.passModal.querySelector('#qr-container');
-    if (modalQr && window.QRCode) {
-      const qrData = JSON.stringify({ code, name, contact: els.guestContact.value.trim(), date, slot, venue: 'KŌRA Coffee Lab' });
-      new QRCode(modalQr, {
-        text: qrData, width: 160, height: 160,
-        colorDark: '#0c0a09', colorLight: '#fafaf9',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    }
-
-    // Close handlers
-    const closeBtn = els.passModal.querySelector('#close-pass');
-    on(closeBtn, 'click', closePassModal);
-    on(els.passModal, 'click', (e) => {
-      if (e.target === els.passModal) closePassModal();
-    });
-    on(document, 'keydown', onPassKeydown);
-  }
-
-  function closePassModal() {
-    if (!els.passModal) return;
-    els.passModal.classList.remove('open');
-    document.body.style.overflow = '';
-    off(document, 'keydown', onPassKeydown);
-  }
-
-  function onPassKeydown(e) {
-    if (e.key === 'Escape') closePassModal();
-  }
-
-  // ============================================
-  // FOOTER YEAR
-  // ============================================
-  function setFooterYear() {
-    if (els.footerYear) els.footerYear.textContent = new Date().getFullYear();
-  }
-
-  // ============================================
-  // LUCIDE ICONS
-  // ============================================
-  function initLucide() {
-    if (window.lucide) {
-      window.lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
     }
   }
 
-  // ============================================
-  // INITIALIZATION
-  // ============================================
-  async function init() {
-    // Parallel initialization
-    await Promise.all([
-      fetchWeather(),
-      fetchCurrencyRates()
-    ]);
-
-    initHeader();
-    initRoastTabs();
-    initCurrencyToggle();
-    initMap();
-    initBookingForm();
-    setFooterYear();
-    initLucide();
-
-    // Re-create icons after dynamic content
-    setTimeout(initLucide, 100);
-  }
-
-  // Start when DOM ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
