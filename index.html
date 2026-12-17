@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KŌRA | קורה — מעבדת קלייה וקפה ספיישלטי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti/dist/confetti.browser.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="kora-header" class="glass-header">
+  <div class="header-inner">
+    <div class="logo">KŌRA | קורה</div>
+    <button id="nav-toggle" class="nav-toggle" aria-label="פתיחת תפריט" aria-expanded="false"><i data-lucide="menu"></i></button>
+    <nav id="nav-menu" class="nav-menu">
+      <a href="#weather" class="nav-link">מזג אוויר</a>
+      <a href="#roasts" class="nav-link">תערובות</a>
+      <a href="#plans" class="nav-link">תוכניות</a>
+      <a href="#map" class="nav-link">מיקום</a>
+      <a href="#booking" class="nav-link">הזמנה</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <img src="https://image.pollinations.ai/prompt/luxury+minimalist+specialty+coffee+roastery+bar+moody+amber+lighting+dark+architecture?width=600&height=360&nologo=true&seed=42" alt="Kōra roastery" class="hero-img" loading="eager">
+  <h1>קלייה מדויקת. טעם בלי פשרות.</h1>
+  <p class="hero-sub">מעבדת קלייה וקפה ספיישלטי בתל אביב. פולי קפה מיוחדים, קלייה באוויר קר וטעימות מודרכות.</p>
+  <button id="hero-cta" class="btn-primary">הזמינו מקום לטעימה</button>
+</section>
+
+<section id="weather" class="weather-card">
+  <div class="weather-label">מזג אוויר בתל אביב — המלצת חליטה חיה</div>
+  <div class="weather-temp" id="weather-temp">--°C</div>
+  <div class="weather-drink" id="weather-drink">טוען המלצה...</div>
+</section>
+
+<section class="team" id="team">
+  <h2 class="section-title">מובילי המעבדה</h2>
+  <div class="team-grid">
+    <div class="team-card"><img src="https://api.dicebear.com/9.x/notionists/svg?seed=kora1" alt="Head Roaster" class="avatar"><div class="team-name">ראש הצלייה</div><div class="team-role">קורה מעבדה</div></div>
+    <div class="team-card"><img src="https://api.dicebear.com/9.x/notionists/svg?seed=kora2" alt="Taster" class="avatar"><div class="team-name">מוביל טעימות</div><div class="team-role">ספיישלטי קפה</div></div>
+    <div class="team-card"><img src="https://api.dicebear.com/9.x/notionists/svg?seed=kora3" alt="Roaster" class="avatar"><div class="team-name">אחראי בקרת איכות</div><div class="team-role">קלייה מדויקת</div></div>
+  </div>
+</section>
+
+<section id="roasts" class="roasts">
+  <h2 class="section-title">תערובות הבית</h2>
+  <div id="roast-tabs" class="roast-tabs">
+    <button class="roast-tab roast-tab-active" data-roast="0">אתיופיה יירגשף</button>
+    <button class="roast-tab" data-roast="1">קולומביה הואילה</button>
+    <button class="roast-tab" data-roast="2">תערובת לילה קורה</button>
+  </div>
+  <div id="roast-card" class="roast-card">
+    <img id="roast-photo" src="./assets/asset-2a23307b.jpg" alt="Roast photo" class="roast-photo">
+    <h3 id="roast-name" class="roast-name">אתיופיה יירגשף</h3>
+    <div id="roast-notes" class="roast-notes"></div>
+    <div class="chart-wrap"><canvas id="flavor-chart" class="flavor-canvas"></canvas></div>
+  </div>
+</section>
+
+<section id="plans" class="plans">
+  <h2 class="section-title">תוכניות מנוי חודשי</h2>
+  <div id="currency-btn" class="currency-row">
+    <button class="currency-btn currency-active" data-currency="ILS">ILS ₪</button>
+    <button class="currency-btn" data-currency="USD">USD $</button>
+    <button class="currency-btn" data-currency="EUR">EUR €</button>
+  </div>
+  <div id="plan-cards" class="plan-cards"></div>
+</section>
+
+<section id="map" class="map-section">
+  <h2 class="section-title">בואו לבקר אותנו</h2>
+  <div id="map-container" class="map-container"><div id="map" class="map"></div></div>
+</section>
+
+<section id="booking" class="booking">
+  <h2 class="section-title">הזמנת כרטיס טעימה VIP</h2>
+  <form id="booking-form" class="booking-form">
+    <div class="form-group"><label for="guest-name">שם אורח</label><input id="guest-name" class="form-input" type="text" placeholder="שם מלא" required></div>
+    <div class="form-group"><label for="guest-contact">טלפון / אימייל</label><input id="guest-contact" class="form-input" type="tel" placeholder="050-000-0000 או אימייל" required></div>
+    <div class="form-group"><label for="booking-date">תאריך מועדף</label><input id="booking-date" class="form-input" type="date" required></div>
+    <div class="form-group"><label for="booking-slot">שעה</label><select id="booking-slot" class="form-input" required><option value="">בחרו שעה</option><option value="10:00">10:00</option><option value="12:00">12:00</option><option value="15:00">15:00</option><option value="18:00">18:00</option></select></div>
+    <button type="submit" id="booking-submit" class="btn-primary">אישור והפקת כרטיס VIP</button>
+    <div id="booking-status" class="booking-status"></div>
+  </form>
+</section>
+
+<div id="pass-modal" class="pass-modal">
+  <div class="pass-card">
+    <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+    <h3>הכרטיס שלכם מוכן</h3>
+    <p class="pass-code" id="pass-code"></p>
+    <div id="qr-container" class="qr-code"></div>
+    <button id="close-pass" class="btn-outline">סגירה</button>
+  </div>
+</div>
+
+<footer class="footer">
+  <div>KŌRA | קורה — מעבדת קלייה וקפה ספיישלטי</div>
+  <div id="footer-year"></div>
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  var headerEl = document.getElementById('kora-header');
+  var navToggleEl = document.getElementById('nav-toggle');
+  var navMenuEl = document.getElementById('nav-menu');
+  var heroCtaEl = document.getElementById('hero-cta');
+  var weatherTempEl = document.getElementById('weather-temp');
+  var weatherDrinkEl = document.getElementById('weather-drink');
+  var roastTabsEl = document.getElementById('roast-tabs');
+  var roastCardEl = document.getElementById('roast-card');
+  var roastPhotoEl = document.getElementById('roast-photo');
+  var roastNameEl = document.getElementById('roast-name');
+  var roastNotesEl = document.getElementById('roast-notes');
+  var flavorChartEl = document.getElementById('flavor-chart');
+  var planCardsEl = document.getElementById('plan-cards');
+  var currencyBtnEls = document.querySelectorAll('.currency-btn');
+  var bookingFormEl = document.getElementById('booking-form');
+  var guestNameEl = document.getElementById('guest-name');
+  var guestContactEl = document.getElementById('guest-contact');
+  var bookingDateEl = document.getElementById('booking-date');
+  var bookingSlotEl = document.getElementById('booking-slot');
+  var bookingSubmitEl = document.getElementById('booking-submit');
+  var bookingStatusEl = document.getElementById('booking-status');
+  var qrContainerEl = document.getElementById('qr-container');
+  var closePassEl = document.getElementById('close-pass');
+  var passModalEl = document.getElementById('pass-modal');
+  var footerYearEl = document.getElementById('footer-year');
+
+  var ROASTS = [
+    { name: `אתיופיה יירגשף`, photo: `./assets/asset-2a23307b.jpg`, notes: [`פרחוני`, `הדר`, `עדין`], profile: [85, 45, 75, 30, 90] },
+    { name: `קולומביה הואילה`, photo: `./assets/asset-96454946.jpg`, notes: [`אגוזים`, `שוקולד חלב`, `מאוזן`], profile: [55, 80, 70, 55, 65] },
+    { name: `תערובת לילה קורה`, photo: `./assets/asset-98037ae3.jpg`, notes: [`שוקולד מריר`, `קרמל`, `עוצמתי`], profile: [25, 90, 50, 90, 80] }
+  ];
+
+  var PLANS = [
+    { name: `סטודיו`, priceILS: 79, desc: `מתאים למתחילים ולסקרנים` },
+    { name: `רוסטר`, priceILS: 149, desc: `לחובבי קפה קבועים` },
+    { name: `מעבדה`, priceILS: 249, desc: `למקצוענים ולבתי קפה` }
+  ];
+
+  var currentCurrency = `ILS`;
+  var rates = { ILS: 1, USD: 0.27, EUR: 0.25 };
+  var flavorChartInstance = null;
+
+  function setStatus(msg, isError) {
+    if (!bookingStatusEl) return;
+    bookingStatusEl.textContent = msg || ``;
+    bookingStatusEl.className = `booking-status` + (isError ? ` error` : ``);
+  }
+
+  function setTextSafe(el, txt) {
+    if (el) el.textContent = txt;
+  }
+
+  function renderRoast(index) {
+    var r = ROASTS[index];
+    if (!r) return;
+    if (roastPhotoEl) {
+      roastPhotoEl.setAttribute(`src`, r.photo);
+      roastPhotoEl.setAttribute(`alt`, r.name);
+    }
+    setTextSafe(roastNameEl, r.name);
+    if (roastNotesEl) {
+      roastNotesEl.innerHTML = r.notes.map(function(n) { return `<span class="note-tag">` + n + `</span>`; }).join(``);
+    }
+    if (roastTabsEl) {
+      roastTabsEl.querySelectorAll(`.roast-tab`).forEach(function(b) { b.classList.remove(`roast-tab-active`); });
+      var btn = roastTabsEl.querySelector(`[data-roast="` + index + `"]`);
+      if (btn) btn.classList.add(`roast-tab-active`);
+    }
+    if (typeof Chart !== `undefined` && flavorChartEl) {
+      var ctx = flavorChartEl.getContext(`2d`);
+      if (ctx) {
+        if (flavorChartInstance) flavorChartInstance.destroy();
+        flavorChartInstance = new Chart(ctx, {
+          type: `radar`,
+          data: {
+            labels: [`חמיצות`, `גוף`, `מתיקות`, `דרגת קלייה`, `ארומה`],
+            datasets: [{
+              label: r.name,
+              data: r.profile,
+              backgroundColor: `rgba(217,119,6,0.18)`,
+              borderColor: `#d97706`,
+              pointBackgroundColor: `#d97706`,
+              pointBorderColor: `#fff`,
+              pointBorderWidth: 1,
+              borderWidth: 2
+            }]
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            elements: { line: { tension: 0.1 } },
+            scale: {
+              pointLabels: { color: `#fafaf9`, font: { family: `Heebo`, size: 12 } },
+              ticks: { display: false },
+              grid: { color: `rgba(255,255,255,0.08)` },
+              angleLines: { color: `rgba(255,255,255,0.08)` },
+              suggestedMin: 0,
+              suggestedMax: 100
+            }
+          }
+        });
+      }
+    }
+  }
+
+  async function fetchWeather() {
+    try {
+      var res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=32.0853&longitude=34.7818&current_weather=true`);
+      var data = await res.json();
+      var t = data.current_weather && data.current_weather.temperature;
+      if (t != null) {
+        setTextSafe(weatherTempEl, Math.round(t) + `°C`);
+        setTextSafe(weatherDrinkEl, t < 18 ? `מומלץ: אספרסו חם או V60` : t > 25 ? `מומלץ: קולד ברו או אספרסו טוניק` : `מומלץ: קפה פילטר קר`);
+      } else {
+        setTextSafe(weatherTempEl, `--°C`);
+        setTextSafe(weatherDrinkEl, `מומלץ: אספרסו הבית`);
+      }
+    } catch (e) {
+      setTextSafe(weatherTempEl, `--°C`);
+      setTextSafe(weatherDrinkEl, `מומלץ: אספרסו הבית`);
+    }
+  }
+
+  async function fetchRates() {
+    try {
+      var res = await fetch(`https://api.frankfurter.app/latest?from=ILS&to=USD,EUR`);
+      var data = await res.json();
+      rates = {
+        ILS: 1,
+        USD: data.rates && data.rates.USD ? data.rates.USD : 0.27,
+        EUR: data.rates && data.rates.EUR ? data.rates.EUR : 0.25
+      };
+    } catch (e) {
+      rates = { ILS: 1, USD: 0.27, EUR: 0.25 };
+    }
+    renderPlans();
+  }
+
+  function renderPlans() {
+    var rate = currentCurrency === `ILS` ? 1 : (rates[currentCurrency] || 1);
+    var symbol = currentCurrency === `ILS` ? `₪` : currentCurrency === `USD` ? `$` : `€`;
+    if (!planCardsEl) return;
+    planCardsEl.innerHTML = PLANS.map(function(p, i) {
+      var price = (p.priceILS * rate).toFixed(0);
+      var priceId = i === 0 ? ` id="plan-price"` : ``;
+      return `<div class="plan-card ` + (i === 0 ? `plan-card-active` : ``) + `">` +
+        `<h3>` + p.name + `</h3>` +
+        `<p class="plan-desc">` + p.desc + `</p>` +
+        `<div` + priceId + ` class="plan-price">` + price + ` ` + symbol + `</div>` +
+        `<p class="plan-period">לחודש</p>` +
+        `</div>`;
+    }).join(``);
+  }
+
+  function initMap() {
+    if (typeof L === `undefined`) return;
+    var map = L.map(`map`, { scrollWheelZoom: false }).setView([32.0753, 34.7748], 13);
+    L.tileLayer(`https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`, { attribution: `© OpenStreetMap` }).addTo(map);
+    L.marker([32.0753, 34.7748]).addTo(map).bindPopup(`<b>KŌRA קורה</b><br>טעימות קפה ומעבדת קלייה`).openPopup();
+    setTimeout(function() { map.invalidateSize(); }, 100);
+  }
+
+  function initBooking() {
+    if (!bookingFormEl) return;
+    bookingFormEl.addEventListener(`submit`, function(e) {
+      e.preventDefault();
+      setStatus(``, false);
+      var name = guestNameEl ? guestNameEl.value.trim() : ``;
+      var contact = guestContactEl ? guestContactEl.value.trim() : ``;
+      var date = bookingDateEl ? bookingDateEl.value : ``;
+      var slot = bookingSlotEl ? bookingSlotEl.value : ``;
+      if (!name || !contact || !date || !slot) {
+        setStatus(`נא למלא את כל השדות לפני השליחה`, true);
+        return;
+      }
+      var code = `KORA-` + Math.random().toString(36).substring(2, 8).toUpperCase();
+      if (typeof confetti === `function`) {
+        confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 }, colors: [`#d97706`, `#fafaf9`, `#1c1917`] });
+      }
+      if (bookingSubmitEl) bookingSubmitEl.classList.add(`btn-active`);
+      setTimeout(function() { if (bookingSubmitEl) bookingSubmitEl.classList.remove(`btn-active`); }, 150);
+      bookingFormEl.style.display = `none`;
+      if (passModalEl) passModalEl.style.setProperty(`display`, `flex`);
+      var passCodeEl = document.getElementById(`pass-code`);
+      if (passCodeEl) passCodeEl.textContent = `קוד הזמנה: ` + code;
+      if (typeof QRCode !== `undefined` && qrContainerEl) {
+        qrContainerEl.innerHTML = ``;
+        new QRCode(qrContainerEl, {
+          text: `KŌRA VIP Reservation\nCode: ` + code + `\nGuest: ` + name + `\nContact: ` + contact + `\nDate: ` + date + `\nSlot: ` + slot,
+          width: 220,
+          height: 220
+        });
+      }
+    });
+
+    if (closePassEl) {
+      closePassEl.addEventListener(`click`, function() {
+        if (passModalEl) passModalEl.style.setProperty(`display`, `none`);
+        bookingFormEl.style.display = `block`;
+        bookingFormEl.reset();
+        setStatus(``, false);
+      });
+    }
+  }
+
+  function initNav() {
+    if (navToggleEl) {
+      navToggleEl.addEventListener(`click`, function() {
+        var isOpen = navMenuEl?.classList.toggle(`open`) === true;
+        navToggleEl?.setAttribute(`aria-expanded`, String(isOpen));
+      });
+    }
+    if (heroCtaEl) {
+      heroCtaEl.addEventListener(`click`, function() {
+        var bookingSection = document.getElementById(`booking`);
+        if (bookingSection) bookingSection.scrollIntoView({ behavior: `smooth` });
+      });
+    }
+  }
+
+  function initHeader() {
+    window.addEventListener(`scroll`, function() {
+      if (headerEl) {
+        if (window.scrollY > 10) headerEl.classList.add(`scrolled`);
+        else headerEl.classList.remove(`scrolled`);
+      }
+    });
+  }
+
+  function initTabs() {
+    if (!roastTabsEl) return;
+    roastTabsEl.querySelectorAll(`.roast-tab`).forEach(function(btn, i) {
+      btn?.addEventListener(`click`, function() {
+        renderRoast(i);
+      });
+    });
+  }
+
+  function initCurrency() {
+    currencyBtnEls.forEach(function(btn) {
+      btn?.addEventListener(`click`, function() {
+        currencyBtnEls.forEach(function(b) { b.classList.remove(`currency-active`); });
+        btn.classList.add(`currency-active`);
+        currentCurrency = btn.getAttribute(`data-currency`) || `ILS`;
+        renderPlans();
+      });
+    });
+  }
+
+  function initFooter() {
+    setTextSafe(footerYearEl, new Date().getFullYear());
+  }
+
+  function initLucide() {
+    window.lucide?.createIcons();
+  }
+
+  document.addEventListener(`DOMContentLoaded`, function() {
+    renderRoast(0);
+    fetchWeather();
+    fetchRates();
+    initMap();
+    initBooking();
+    initNav();
+    initHeader();
+    initTabs();
+    initCurrency();
+    initFooter();
+    initLucide();
+  });
+})();
+</script>
+</body>
+</html>
